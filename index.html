@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sapphire Inn | Luxury Estates</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0A192F;
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --white: #FFFFFF;
+            --off-white: #F8F9FA;
+            --text-dark: #222222;
+            --text-muted: #666666;
+            --transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--off-white); color: var(--text-dark); overflow-x: hidden; }
+        h1, h2, h3, h4, .serif { font-family: 'Playfair Display', serif; font-weight: 400; }
+
+        /* Splash Screen Loading Animation */
+        #splash { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--navy); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.8s ease-in-out; }
+        .splash-logo { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 3rem; letter-spacing: 4px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0.6; transform: scale(0.98); } }
+
+        /* Glassmorphic Navbar */
+        nav { position: fixed; width: 100%; padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); z-index: 1000; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05); transition: var(--transition); }
+        .nav-logo { font-size: 1.8rem; color: var(--navy); font-weight: 600; letter-spacing: 2px; }
+        .nav-logo span { color: var(--gold); }
+        .nav-links a { text-decoration: none; color: var(--navy); margin-left: 30px; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; transition: var(--transition); }
+        .nav-links a:hover { color: var(--gold); }
+
+        /* Hero Slideshow Section */
+        .hero { position: relative; height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+        .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s ease-in-out, transform 10s linear; z-index: 1; }
+        .hero-bg.active { opacity: 1; transform: scale(1.05); } /* Ken Burns Effect */
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(10, 25, 47, 0.6), rgba(10, 25, 47, 0.8)); z-index: 2; }
+        .hero-content { position: relative; z-index: 3; color: var(--white); max-width: 800px; padding: 20px; }
+        .hero-content h1 { font-size: 4.5rem; margin-bottom: 20px; letter-spacing: 2px; text-shadow: 2px 4px 10px rgba(0,0,0,0.5); }
+        .hero-content p { font-size: 1.2rem; font-weight: 300; letter-spacing: 1px; margin-bottom: 40px; color: var(--gold-light); }
+        .btn-primary { display: inline-block; padding: 15px 40px; background: transparent; border: 2px solid var(--gold); color: var(--gold); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; transition: var(--transition); font-weight: 600; text-decoration: none; }
+        .btn-primary:hover { background: var(--gold); color: var(--navy); transform: translateY(-3px); }
+
+        /* Scroll Reveal Utility Classes */
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .container { max-width: 1300px; margin: 0 auto; padding: 100px 20px; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h2 { font-size: 3rem; color: var(--navy); margin-bottom: 15px; }
+        .section-header .line { width: 60px; height: 3px; background: var(--gold); margin: 0 auto; }
+
+        /* Interactive Tabs Section */
+        .tabs-container { background: var(--white); border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); overflow: hidden; }
+        .tab-headers { display: flex; background: var(--off-white); border-bottom: 1px solid var(--border); }
+        .tab-btn { flex: 1; padding: 25px; border: none; background: none; font-size: 1rem; font-family: 'Montserrat', sans-serif; font-weight: 600; color: var(--text-muted); cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: var(--transition); border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--navy); border-bottom-color: var(--gold); background: var(--white); }
+        .tab-content { padding: 50px; display: none; animation: fadeIn 0.5s ease-in-out; }
+        .tab-content.active { display: block; }
+        .tab-content h3 { font-size: 2rem; color: var(--gold); margin-bottom: 20px; }
+        .tab-content p { line-height: 1.8; color: var(--text-muted); font-size: 1.05rem; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Location Selection Cards */
+        .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 60px; }
+        .loc-card { position: relative; height: 400px; border-radius: 12px; overflow: hidden; cursor: pointer; border: 1px solid transparent; transition: var(--transition); }
+        .loc-bg { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; transition: transform 0.8s ease; }
+        .loc-card:hover .loc-bg { transform: scale(1.08); }
+        .loc-overlay { position: absolute; width: 100%; height: 100%; background: linear-gradient(to top, rgba(10,25,47,0.9) 0%, rgba(10,25,47,0.2) 100%); }
+        .loc-content { position: absolute; bottom: 30px; left: 30px; color: var(--white); transition: var(--transition); }
+        .loc-card h3 { font-size: 2.2rem; margin-bottom: 10px; }
+        .loc-card p { font-size: 1rem; color: var(--gold-light); font-weight: 300; }
+        .loc-card.selected { border: 3px solid var(--gold); box-shadow: 0 20px 50px rgba(212, 175, 55, 0.2); transform: translateY(-10px); }
+
+        /* Booking Engine UI */
+        #booking-engine { display: none; }
+        .search-console { background: var(--navy); padding: 30px 40px; border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 30px; align-items: end; box-shadow: 0 20px 40px rgba(10, 25, 47, 0.2); margin-bottom: 50px; }
+        .input-group label { color: var(--gold); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: 10px; font-weight: 600; }
+        .input-group input { width: 100%; padding: 15px; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; background: rgba(255,255,255,0.1); color: var(--white); font-size: 1rem; font-family: 'Montserrat'; transition: var(--transition); }
+        .input-group input:focus { outline: none; border-color: var(--gold); background: rgba(255,255,255,0.2); }
+        .input-group input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+        .btn-search { background: var(--gold); color: var(--navy); border: none; padding: 16px 40px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border-radius: 6px; text-transform: uppercase; letter-spacing: 1px; transition: var(--transition); }
+        .btn-search:hover { background: var(--white); box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+
+        /* Dynamic Reviews */
+        .reviews-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 50px; }
+        .review-card { background: var(--white); padding: 30px; border-radius: 12px; border-left: 4px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
+        .review-card p { font-size: 1.05rem; font-style: italic; color: var(--text-muted); line-height: 1.6; margin-bottom: 15px; }
+        .review-card h5 { color: var(--navy); font-family: 'Montserrat'; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; }
+
+        /* Room Grid */
+        .floor-heading { font-size: 2rem; color: var(--navy); margin: 60px 0 30px 0; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+        
+        .room-card { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06); transition: var(--transition); position: relative; border: 1px solid var(--border); display: flex; flex-direction: column; }
+        .room-card.active:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(10, 25, 47, 0.1); border-color: var(--gold); }
+        
+        .room-card.booked { background: #E2E8F0; opacity: 0.7; filter: grayscale(80%); }
+        .sash { position: absolute; top: 25px; right: -35px; background: #C53030; color: white; padding: 5px 40px; font-weight: bold; font-size: 0.8rem; letter-spacing: 2px; transform: rotate(45deg); box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 10; }
+
+        .rc-top { padding: 30px; flex-grow: 1; }
+        .rc-num { font-size: 1.8rem; color: var(--navy); margin-bottom: 10px; }
+        .rc-type { font-size: 0.9rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .rc-bottom { background: var(--off-white); padding: 25px 30px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
+        .rc-price { font-size: 1.5rem; color: var(--navy); font-weight: 700; }
+        .rc-price span { font-size: 0.9rem; color: var(--text-muted); font-weight: 400; }
+        
+        .btn-select { background: var(--navy); color: var(--white); border: none; padding: 12px 25px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: var(--transition); }
+        .btn-select:hover { background: var(--gold); color: var(--navy); }
+        .btn-locked { background: #A0AEC0; color: white; border: none; padding: 12px 25px; border-radius: 6px; font-weight: 600; cursor: not-allowed; }
+
+        /* Luxury Checkout Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 25, 47, 0.9); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 3000; opacity: 0; transition: opacity 0.4s ease; }
+        .modal.show { opacity: 1; display: flex; }
+        .modal-content { background: var(--white); width: 100%; max-width: 600px; border-radius: 16px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.5); transform: translateY(30px); transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .modal.show .modal-content { transform: translateY(0); }
+        
+        .modal-header { background: var(--navy); color: var(--white); padding: 30px; text-align: center; }
+        .modal-header h2 { font-size: 2.2rem; margin-bottom: 10px; color: var(--gold); }
+        .modal-body { padding: 40px; }
+        
+        .form-floating { margin-bottom: 25px; position: relative; }
+        .form-floating input { width: 100%; padding: 15px 15px 15px 15px; border: 1px solid #CBD5E0; border-radius: 8px; font-size: 1rem; font-family: 'Montserrat'; transition: var(--transition); background: transparent; }
+        .form-floating input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(10, 25, 47, 0.1); }
+        .form-floating label { position: absolute; left: 15px; top: -10px; background: var(--white); padding: 0 5px; font-size: 0.8rem; font-weight: 600; color: var(--navy); text-transform: uppercase; }
+
+        .modal-footer { display: flex; gap: 20px; }
+        .btn-cancel { flex: 1; padding: 16px; background: #E2E8F0; color: var(--text-dark); border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: var(--transition); text-transform: uppercase; }
+        .btn-cancel:hover { background: #CBD5E0; }
+        .btn-confirm { flex: 2; padding: 16px; background: var(--gold); color: var(--navy); border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: var(--transition); text-transform: uppercase; }
+        .btn-confirm:hover { background: #b5952f; box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3); }
+
+        /* Status Screens in Modal */
+        .status-screen { display: none; text-align: center; padding: 60px 40px; }
+        .spinner { width: 60px; height: 60px; border: 5px solid rgba(10, 25, 47, 0.1); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 30px auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .success-icon { font-size: 5rem; color: #38A169; margin-bottom: 20px; animation: popIn 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        @keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        /* Footer */
+        footer { background: var(--navy); color: var(--white); text-align: center; padding: 50px 20px; border-top: 3px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div id="splash"><div class="splash-logo">THE SAPPHIRE INN</div></div>
+
+    <nav>
+        <div class="nav-logo">SAPPHIRE<span>.</span></div>
+        <div class="nav-links">
+            <a href="#discover">Discover</a>
+            <a href="#destinations">Destinations</a>
+            <a href="#booking-engine">Reservations</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg active" style="background-image: url('https://images.unsplash.com/photo-1542314831-c6a4d14d8373?q=80&w=2000&auto=format&fit=crop');"></div>
+        <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?q=80&w=2000&auto=format&fit=crop');"></div>
+        <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2000&auto=format&fit=crop');"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content reveal">
+            <h1>Experience Unrivaled Luxury</h1>
+            <p>Where architectural brilliance meets uncompromising hospitality.</p>
+            <a href="#destinations" class="btn-primary">Begin Your Journey</a>
+        </div>
+    </section>
+
+    <div class="container" id="discover">
+        <div class="section-header reveal">
+            <h2>The Sapphire Standard</h2>
+            <div class="line"></div>
+        </div>
+
+        <div class="tabs-container reveal">
+            <div class="tab-headers">
+                <button class="tab-btn active" onclick="switchTab('history')">Our Heritage</button>
+                <button class="tab-btn" onclick="switchTab('amenities')">Signature Amenities</button>
+                <button class="tab-btn" onclick="switchTab('dining')">Gastronomy</button>
+            </div>
+            <div id="tab-history" class="tab-content active">
+                <h3 class="serif">A Legacy of Comfort</h3>
+                <p>Founded in 1998, The Sapphire Inn redefines the modern hospitality experience. We eschew the chaotic nature of standard hotels to provide a curated, quiet, and profoundly comfortable environment. Whether conducting international business in Chennai or retreating to the Ooty mountains, our unified service engine guarantees a flawless stay.</p>
+            </div>
+            <div id="tab-amenities" class="tab-content">
+                <h3 class="serif">Designed for Excellence</h3>
+                <p>Every Sapphire property is equipped with enterprise-grade 1Gbps Fiber Wi-Fi, climate-controlled environmental systems, and bespoke ergonomic furnishings. Our wellness centers feature therapeutic spas, and our dedicated concierge team provides private chauffeur transit logistics.</p>
+            </div>
+            <div id="tab-dining" class="tab-content">
+                <h3 class="serif">Culinary Artistry</h3>
+                <p>Our in-house executive chefs source local, sustainable ingredients to craft menus that blend regional traditions with global culinary techniques. Room service is dispatched via our secure backend engine, ensuring rapid, temperature-perfect delivery 24/7.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="destinations" style="padding-top: 20px;">
+        <div class="section-header reveal">
+            <h2>Select Destination</h2>
+            <div class="line"></div>
+        </div>
+        
+        <div class="location-grid reveal">
+            <div class="loc-card" id="loc-1" onclick="selectLocation(1)">
+                <div class="loc-bg" style="background-image: url('https://images.unsplash.com/photo-1582510003544-4d00b7f7415e?q=80&w=800&auto=format&fit=crop');"></div>
+                <div class="loc-overlay"></div>
+                <div class="loc-content">
+                    <h3 class="serif">Chennai City Center</h3>
+                    <p>The Metropolitan Flagship Property</p>
+                </div>
+            </div>
+            <div class="loc-card" id="loc-2" onclick="selectLocation(2)">
+                <div class="loc-bg" style="background-image: url('https://images.unsplash.com/photo-1562095241-8c6714fd4178?q=80&w=800&auto=format&fit=crop');"></div>
+                <div class="loc-overlay"></div>
+                <div class="loc-content">
+                    <h3 class="serif">Ooty Mountain Crest</h3>
+                    <p>The High-Altitude Retreat</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="booking-engine" style="padding-top: 0;">
+        
+        <div class="reviews-panel reveal" id="reviewsPanel"></div>
+
+        <div class="search-console reveal">
+            <div class="input-group">
+                <label>Arrival</label>
+                <input type="date" id="cin">
+            </div>
+            <div class="input-group">
+                <label>Departure</label>
+                <input type="date" id="cout">
+            </div>
+            <button class="btn-search" onclick="fetchRooms()">View Availability</button>
+        </div>
+
+        <div id="inventorySpace"></div>
+    </div>
+
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div id="modalForm">
+                <div class="modal-header">
+                    <h2 class="serif" id="modalTitle">Secure Suite</h2>
+                    <p id="modalSummary" style="color:var(--gold-light); font-weight:300; letter-spacing:1px;"></p>
+                </div>
+                <div class="modal-body">
+                    <div class="form-floating">
+                        <label>Primary Guest Name</label>
+                        <input type="text" id="gName" placeholder="As per Govt. ID">
+                    </div>
+                    <div class="form-floating">
+                        <label>Digital Receipt Email</label>
+                        <input type="email" id="gEmail" placeholder="name@domain.com">
+                    </div>
+                    <div class="form-floating" style="margin-bottom: 40px;">
+                        <label>SMS Alert Number</label>
+                        <input type="tel" id="gPhone" placeholder="+91">
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                        <button class="btn-confirm" onclick="processBooking()">Authorize</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-screen" id="modalLoad">
+                <div class="spinner"></div>
+                <h3 class="serif" style="color:var(--navy); font-size:1.8rem;">Contacting Unified Engine</h3>
+                <p style="color:var(--text-muted); margin-top:10px;">Securing memory blocks & dispatching protocols...</p>
+            </div>
+
+            <div class="status-screen" id="modalSuccess">
+                <div class="success-icon">✓</div>
+                <h3 class="serif" style="color:var(--navy); font-size:2rem; margin-bottom:15px;">Reservation Secured</h3>
+                <p style="color:var(--text-muted); line-height:1.6; margin-bottom:30px;">Your suite is locked. The C-Engine has successfully dispatched your Email and SMS confirmations.</p>
+                <button class="btn-confirm" style="width:100%;" onclick="finalizeBooking()">Return to Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <h3 class="serif" style="color:var(--gold); font-size:1.8rem; margin-bottom:10px;">SAPPHIRE</h3>
+        <p style="font-size:0.8rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted);">© 2026 The Sapphire Inn Unified Distribution Engine</p>
+    </footer>
+
+    <script>
+        /* ================= UI LOGIC ================= */
+        // Remove Splash Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const s = document.getElementById('splash');
+                s.style.opacity = '0';
+                setTimeout(() => s.style.display = 'none', 800);
+            }, 1000);
+        });
+
+        // Slideshow Logic
+        let slideIdx = 0;
+        const slides = document.querySelectorAll('.hero-bg');
+        setInterval(() => {
+            slides[slideIdx].classList.remove('active');
+            slideIdx = (slideIdx + 1) % slides.length;
+            slides[slideIdx].classList.add('active');
+        }, 6000);
+
+        // Scroll Animation (Intersection Observer)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Tab Logic
+        function switchTab(id) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(`tab-${id}`).classList.add('active');
+        }
+
+        // Setup Dates
+        const today = new Date();
+        const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('cin').value = today.toISOString().split('T')[0];
+        document.getElementById('cout').value = tomorrow.toISOString().split('T')[0];
+
+        /* ================= BACKEND INTEGRATION ================= */
+        // *** CRITICAL: PUT YOUR RENDER URL HERE ***
+        const API_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") 
+                        ? "http://localhost:8000/api" 
+                        : "https://YOUR_RENDER_URL_HERE.onrender.com/api"; 
+
+        let currentHotel = 0, selectedRoom = 0, hotelData = [];
+
+        async function fetchHotelMetadata() {
+            try {
+                const res = await fetch(`${API_URL}/hotels`);
+                hotelData = await res.json();
+            } catch (e) { console.log("Engine offline locally"); }
+        }
+        fetchHotelMetadata();
+
+        function selectLocation(id) {
+            currentHotel = id;
+            document.querySelectorAll('.loc-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById(`loc-${id}`).classList.add('selected');
+            
+            const data = hotelData.find(h => h.id === id);
+            if(data) {
+                document.getElementById('reviewsPanel').innerHTML = `
+                    <div class="review-card"><p>"${data.r1}"</p><h5>- Verified Guest</h5></div>
+                    <div class="review-card"><p>"${data.r2}"</p><h5>- Verified Guest</h5></div>`;
+            }
+            
+            const engine = document.getElementById('booking-engine');
+            engine.style.display = 'block';
+            document.getElementById('inventorySpace').innerHTML = ''; 
+            setTimeout(() => {
+                engine.scrollIntoView({behavior: "smooth"});
+                observer.observe(document.querySelector('.search-console')); // trigger animation
+            }, 100);
+        }
+
+        async function fetchRooms() {
+            if(currentHotel === 0) return;
+            const view = document.getElementById('inventorySpace');
+            view.innerHTML = '<div style="text-align:center; padding:50px;"><div class="spinner"></div><p>Scanning C-Engine Arrays...</p></div>';
+            
+            try {
+                const res = await fetch(`${API_URL}/rooms`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ hotel_id: currentHotel })
+                });
+                const rooms = await res.json();
+                view.innerHTML = '';
+
+                const floors = {};
+                rooms.forEach(r => {
+                    const f = Math.floor(r.id / 100);
+                    if(!floors[f]) floors[f] = [];
+                    floors[f].push(r);
+                });
+
+                Object.keys(floors).forEach(f => {
+                    let html = `<div class="floor-section reveal active"><h3 class="floor-heading serif">Floor ${f}</h3><div class="room-grid">`;
+                    
+                    floors[f].forEach(r => {
+                        const isAvail = r.available === 1;
+                        html += `
+                        <div class="room-card ${isAvail ? 'active' : 'booked'}">
+                            ${!isAvail ? '<div class="sash">RESERVED</div>' : ''}
+                            <div class="rc-top">
+                                <div class="rc-num serif">Suite ${r.id}</div>
+                                <div class="rc-type">${r.type}</div>
+                            </div>
+                            <div class="rc-bottom">
+                                <div class="rc-price">₹${r.price.toLocaleString('en-IN')}<br><span>per night</span></div>
+                                ${isAvail 
+                                    ? `<button class="btn-select" onclick="openModal(${r.id}, ${r.price})">Select</button>` 
+                                    : `<button class="btn-locked">Locked</button>`}
+                            </div>
+                        </div>`;
+                    });
+                    html += `</div></div>`;
+                    view.innerHTML += html;
+                });
+            } catch (e) { view.innerHTML = '<p style="color:red; text-align:center;">Network Connection Failed.</p>'; }
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('checkoutModal');
+        
+        function openModal(id, price) {
+            selectedRoom = id;
+            const days = Math.ceil((new Date(document.getElementById('cout').value) - new Date(document.getElementById('cin').value)) / 86400000) || 1;
+            document.getElementById('modalTitle').innerText = `Suite ${id}`;
+            document.getElementById('modalSummary').innerHTML = `${days} Night(s) Stay &nbsp;|&nbsp; Total: ₹${(price * days).toLocaleString('en-IN')}`;
+            
+            document.getElementById('modalForm').style.display = 'block';
+            document.getElementById('modalLoad').style.display = 'none';
+            document.getElementById('modalSuccess').style.display = 'none';
+            
+            modal.classList.add('show');
+        }
+
+        function closeModal() { modal.classList.remove('show'); }
+
+        async function processBooking() {
+            const name = document.getElementById('gName').value;
+            const email = document.getElementById('gEmail').value;
+            const phone = document.getElementById('gPhone').value;
+
+            if(!name || !email || !phone) { alert("Please complete required identity fields."); return; }
+
+            document.getElementById('modalForm').style.display = 'none';
+            document.getElementById('modalLoad').style.display = 'block';
+
+            try {
+                const response = await fetch(`${API_URL}/book`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ hotel_id: currentHotel, room_id: selectedRoom, guest: name, email: email, phone: phone })
+                });
+
+                if (response.ok) {
+                    setTimeout(() => {
+                        document.getElementById('modalLoad').style.display = 'none';
+                        document.getElementById('modalSuccess').style.display = 'block';
+                    }, 1500); // Artificial delay to show off the cool spinner
+                } else {
+                    alert("Resource Lock Failed. Suite was just reserved by another process.");
+                    closeModal(); fetchRooms();
+                }
+            } catch(e) { 
+                alert("Network communication error.");
+                closeModal();
+            }
+        }
+
+        function finalizeBooking() {
+            closeModal();
+            fetchRooms(); // Reload grid to show the new "RESERVED" sash
+            // Clear inputs
+            document.getElementById('gName').value = '';
+            document.getElementById('gEmail').value = '';
+            document.getElementById('gPhone').value = '';
+        }
+    </script>
+</body>
+</html>
